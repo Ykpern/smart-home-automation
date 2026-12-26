@@ -1,0 +1,19 @@
+{
+  "events": [
+    {
+      "name": "motion",
+      "value": true,
+      "duration": 10
+    },
+    {
+      "name": "temperature",
+      "value": 15,
+      "duration": 5
+    },
+    {
+      "name": "motion",
+      "value": false,
+      "duration": 5
+    }
+  ]
+}
