@@ -8,20 +8,30 @@ Smart-home rules often depend on how long a device was on, not just its last sta
 
 The home controller updates simulated device states from motion and temperature events. The audit independently accumulates durations for the light and heater, records state transitions and applies assumed wattage values to estimate kWh.
 
+### Device event runtime and energy
+
+Motion and temperature events update separate device states; the simulated duration is accumulated for each active state.
+
 ```mermaid
 flowchart TD
-    A["Sensor events with durations"]
-    B["Apply automation state rules"]
-    C["Accumulate runtime and energy"]
-    D["Device activity report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Initial light and heater off"] --> B["Next named sensor event"]
+    B --> C{"Event kind"}
+    C -->|Motion| D["Set light from Boolean value"]
+    C -->|Temperature| E{"Below heating threshold?"}
+    E -->|Yes| F["Activate heater"]
+    E -->|No| G{"Above clearance threshold?"}
+    G -->|Yes| H["Deactivate heater"]
+    G -->|No| I["Preserve heater state"]
+    D --> J["Compare before and after states"]
+    F --> J
+    H --> J
+    I --> J
+    J --> K["Add duration for active devices"]
+    K --> L{"Events remain?"}
+    L -->|Yes| B
+    L -->|No| M["Multiply runtime by illustrative device watts"]
+    M --> N["Runtime, transitions and estimated energy"]
 ```
-
-The two branches use the same input. `runtime_audit.py` contributes its own findings to the report assembled by `automation_replay.py`, so the results can be inspected side by side.
 
 ## Getting started
 
